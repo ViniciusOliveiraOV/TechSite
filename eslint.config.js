@@ -6,7 +6,7 @@ import pluginReact from 'eslint-plugin-react';
 
 export default [
   // Global ignores
-  { ignores: ['dist', 'node_modules', 'backend/node_modules', 'frontend/src/_legacy_cra'] },
+  { ignores: ['dist', 'node_modules', 'backend/node_modules', 'frontend/src/_legacy_cra', 'docs'] },
 
   // ── Frontend (React) ──────────────────────────────────────────────
   {

@@ -1,5 +1,7 @@
 # Roadmap — Comunidade Tecnológica Sintética
 
+> **Documento interno.** Sujeito a mudanças frequentes. Não representa compromisso público.
+
 **Versão:** 0.1.0
 **Data:** 07/06/2026
 **Status:** Documento vivo — será atualizado a cada fase completada

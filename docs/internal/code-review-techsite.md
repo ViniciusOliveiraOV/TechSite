@@ -1,5 +1,7 @@
 # Code Review — TechSite
 
+> **Documento interno.** Sujeito a mudanças frequentes. Reflete o estado atual da análise técnica.
+
 **Data:** 07/06/2026
 **Revisor:** OWL (via análise estática da codebase)
 **Escopo:** Revisão completa de segurança, arquitetura, código e processos
