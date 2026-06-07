@@ -2,10 +2,27 @@ const express = require('express');
 const sqlite3 = require('sqlite3').verbose();
 const router = express.Router();
 const path = require('path');
+const rateLimit = require('express-rate-limit');
+const { body, validationResult } = require('express-validator');
 const { authenticateToken, requireAdmin } = require('../middleware/auth');
 
 const db = new sqlite3.Database(path.resolve(__dirname, '../db/complaints.db'));
-console.log("DB path:", path.resolve(__dirname, '../db/complaints.db'));
+
+// Rate limiting for complaint creation
+const complaintLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 10,
+  message: { error: 'Too many complaints, please try again later.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Validation rules for complaint creation
+const complaintValidation = [
+  body('user').trim().isLength({ min: 1, max: 100 }).withMessage('Name is required'),
+  body('complaint').trim().isLength({ min: 1, max: 2000 }).withMessage('Complaint description is required'),
+  body('email').isEmail().withMessage('Valid email is required'),
+];
 
 // Add this block to create the table if it doesn't exist
 db.serialize(() => {
@@ -21,17 +38,14 @@ db.serialize(() => {
 
 // GET all complaints - different data based on role
 router.get('/', require('../middleware/auth').authenticateToken, (req, res) => {
-  console.log('Getting complaints for user:', req.user.username);
   const isAdmin = req.user.role === 'admin';
-  
+
   if (isAdmin) {
-    // Admin sees everything including emails
     db.all("SELECT * FROM complaints", [], (err, rows) => {
       if (err) return res.status(500).send(err.message);
       res.json(rows);
     });
   } else {
-    // Regular users don't see emails
     db.all("SELECT id, user, complaint, date, hour FROM complaints", [], (err, rows) => {
       if (err) return res.status(500).send(err.message);
       res.json(rows);
@@ -39,52 +53,39 @@ router.get('/', require('../middleware/auth').authenticateToken, (req, res) => {
   }
 });
 
-// POST - anyone can create complaints
-router.post('/', authenticateToken, (req, res) => {
-  const { user, complaint, email } = req.body;
-
-  //const user = req.body.user;
-  //const complaint = req.body.complaint;
-  //const email = req.body.email.
- 
- 
-
-  // Simple validation
-  if (!user || !complaint || !email) {
-      console.log("AAAAAAA");
-      console.log(typeof user, typeof complaint, typeof email);
-    return res.status(400).send("All fields are required.");
+// POST - create complaint (authenticated, rate-limited, validated)
+router.post('/', authenticateToken, complaintLimiter, complaintValidation, (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({
+      error: 'Invalid input',
+      details: process.env.NODE_ENV === 'development' ? errors.array() : undefined
+    });
   }
-  console.log(req.body);
+
+  const { user, complaint, email } = req.body;
 
   const now = new Date();
   const date = now.toLocaleDateString('pt-BR');
   const hour = now.toLocaleTimeString('pt-BR');
-
-  console.log(">>> INSERTING:", { user, complaint, email, date, hour });
 
   db.run(
     `INSERT INTO complaints (user, complaint, date, hour, email) VALUES (?, ?, ?, ?, ?)`,
     [user, complaint, date, hour, email],
     function(err) {
       if (err) {
-        console.error("!!! INSERT ERROR:", err.message);
         return res.status(500).send(err.message);
       }
-      
-      // After inserting, fetch the new row and return it
+
       db.get(`SELECT * FROM complaints WHERE id = ?`, this.lastID, (err, row) => {
         if (err) {
-          console.error("!!! SELECT ERROR:", err.message);
           return res.status(500).send(err.message);
         }
-        console.log(">>> RETURNING NEW ROW:", row);
-        
-        // Return different data based on user role
+
         const isAdmin = req.user.role === 'admin';
         if (!isAdmin) {
-          // Remove email from response for non-admin users
-          const { email, ...rowWithoutEmail } = row;
+          const rowWithoutEmail = { ...row };
+          delete rowWithoutEmail.email;
           res.status(201).json(rowWithoutEmail);
         } else {
           res.status(201).json(row);
@@ -97,19 +98,14 @@ router.post('/', authenticateToken, (req, res) => {
 // DELETE - only admins can delete
 router.delete('/:id', authenticateToken, requireAdmin, (req, res) => {
   const { id } = req.params;
-  
-  console.log(">>> ADMIN DELETING complaint with ID:", id);
-  
+
   db.run(`DELETE FROM complaints WHERE id = ?`, id, function(err) {
     if (err) {
-      console.error("!!! DELETE ERROR:", err.message);
       return res.status(500).send(err.message);
     }
-    // Check if any row was changed
     if (this.changes === 0) {
       return res.status(404).send("Complaint not found.");
     }
-    console.log(">>> Successfully deleted complaint with ID:", id);
     res.status(200).send("Complaint deleted successfully.");
   });
 });

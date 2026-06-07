@@ -22,10 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
 # Dependencies
 /node_modules
 /backend/node_modules
-
 
 # Build artifacts
 /dist
@@ -42,3 +42,18 @@ frontend/.env
 frontend/.env.local
 .env
 .env.*
+
+# Database files
+backend/db/*.db
+
+# Legacy CRA files (to be deleted after full migration)
+frontend/src/_legacy_cra/
+
+# Lockfiles (uncomment the one you use)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Lockfiles (uncomment if using a single package manager)
+# package-lock.json
+# yarn.lock

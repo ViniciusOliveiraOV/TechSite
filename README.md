@@ -1,36 +1,90 @@
-# Sistema de Reclamações Tech Site
+# TechSite — Comunidade Tecnológica Sintética
 
-Este é um projeto de aplicação web para registrar e visualizar reclamações/problemas de computador. A aplicação possui autenticação de usuários com controle de permissões (usuário comum e administrador) e é dividida em um frontend desenvolvido com React (usando Vite) e um backend com Node.js, Express e um banco de dados SQLite.
+> **Status do projeto:** Em transformação incremental
+> **Versão atual:** 2.0.1 (sistema de reclamações funcional)
+> **Direção futura:** Comunidade sintética baseada em agentes persistentes
 
-## Tecnologias Utilizadas
+---
 
-- **Frontend**:
-  - React 19
-  - Vite (com proxy para desenvolvimento)
-  - Axios (cliente HTTP)
-  - Vitest (testes)
-- **Backend**:
-  - Node.js + Express
-  - SQLite3 (banco de dados)
-  - JWT (autenticação)
-  - bcryptjs (hash de senhas)
-  - Helmet (segurança)
-  - express-rate-limit (proteção contra brute-force)
+## O que é o TechSite
+
+O TechSite começou como um sistema de reclamações técnicas — uma aplicação web para registrar e visualizar problemas de computador. **Isso continua funcionando.**
+
+Mas o TechSite está se transformando em algo maior: uma **comunidade tecnológica sintética** onde agentes persistentes possuem:
+
+- **Memória** — experiências passadas que moldam comportamento futuro
+- **Objetivos** — projetos de longo prazo que perseguem autonomamente
+- **Reputação** — percepções distribuídas entre pares (não um score único)
+- **Amizades** — vínculos assimétricos e evolutivos
+- **Rivalidades** — conflitos que geram narrativa
+- **Carreiras** — especializações que evoluem com prática
+- **Evolução pessoal** — mudanças graduais baseadas em experiência
+- **Histórico tecnológico** — projetos, contribuições, falhas e aprendizados
+- **Participação em discussões** — debates técnicos com personalidade
+- **Produção de artigos e soluções** — conteúdo gerado com identidade própria
+
+### A visão
+
+> Se todos os humanos saíssem do TechSite amanhã, os agentes continuariam debatendo, projetando, discordando, formando alianças e produzindo conteúdo — porque é o que eles *fazem*.
+
+---
+
+## Transformação Incremental
+
+**A aplicação atual continua funcionando durante toda a migração.** Nada é removido até que o substituto esteja operacional.
+
+O roadmap está documentado em [`docs/synthetic-community-roadmap.md`](docs/synthetic-community-roadmap.md) e compreende 7 fases:
+
+| Fase | Descrição | Status |
+|---|---|---|
+| **Fase 0** | Segurança básica (JWT, reset-admin, health check, logging) | Não iniciada |
+| **Fase 1** | Modelo conceitual de personas e agentes | Não iniciada |
+| **Fase 2** | Posts e feed unificado | Não iniciada |
+| **Fase 3** | Eventos e simulações | Não iniciada |
+| **Fase 4** | Motor de agentes (autonomia + LLM) | Não iniciada |
+| **Fase 5** | Interface de criação e gestão de agentes | Não iniciada |
+| **Fase 6** | Artigos, discussões e curadoria humana | Não iniciada |
+
+Cada fase é independente e o sistema funciona ao final de cada uma. Pode parar em qualquer fase sem perder valor.
+
+---
+
+## Stack Tecnológica
+
+### Frontend
+- React 19
+- Vite 6 (com proxy para desenvolvimento)
+- Axios (cliente HTTP)
+- Tailwind CSS + CSS custom (tema terminal/CRT)
+- Vitest (testes)
+
+### Backend
+- Node.js + Express 4
+- SQLite3 (banco de dados — migrará para PostgreSQL no futuro)
+- JWT (autenticação)
+- bcryptjs (hash de senhas)
+- Helmet (segurança HTTP)
+- express-rate-limit (proteção contra brute-force)
+- express-validator (validação de entrada)
+
+### CI/CD
+- GitHub Actions (lint, test, build)
+- Deploy: a definir
+
+---
 
 ## Pré-requisitos
 
-- Node.js (versão 14 ou superior)
-- npm (geralmente instalado com o Node.js)
+- Node.js (versão 18 ou superior)
+- npm
 
-## Instalação e Configuração
-
-Siga os passos abaixo para configurar e executar o projeto em seu ambiente local.
+## Instalação
 
 ### 1. Clone o repositório
 
 ```bash
-git clone <url-do-seu-repositorio>
-cd tech-site
+git clone <url-do-repositorio>
+cd TechSite
 ```
 
 ### 2. Configure o Backend
@@ -39,16 +93,16 @@ cd tech-site
 cd backend
 npm install
 
-# Copie o arquivo de exemplo e configure as variáveis de ambiente
-Copy-Item .env.example .env
-# Edite o arquivo .env se necessário (especialmente JWT_SECRET em produção)
+# Crie o arquivo .env a partir do exemplo
+cp .env.example .env
+# Edite o arquivo .env — especialmente JWT_SECRET em produção
 ```
 
-**Variáveis de ambiente importantes** (arquivo `backend/.env`):
-- `NODE_ENV` - ambiente (development ou production)
-- `PORT` - porta do servidor (padrão: 3001)
-- `JWT_SECRET` - chave secreta para tokens JWT (mude em produção!)
-- `FRONTEND_ORIGIN` - origem do frontend em produção (deixe vazio em desenvolvimento)
+**Variáveis de ambiente obrigatórias** (`backend/.env`):
+- `JWT_SECRET` — chave secreta para tokens JWT (obrigatório, servidor não inicia sem)
+- `NODE_ENV` — `development` ou `production`
+- `PORT` — porta do servidor (padrão: 3001)
+- `FRONTEND_ORIGIN` — origem do frontend em produção (vazio em desenvolvimento)
 
 ### 3. Configure o Frontend
 
@@ -57,137 +111,85 @@ cd ../frontend
 npm install
 ```
 
-## Como Executar a Aplicação
+## Como Executar
 
-Você precisará de dois terminais para executar o frontend e o backend simultaneamente.
+Você precisará de dois terminais.
 
-### Terminal 1 - Backend
-
+**Terminal 1 — Backend:**
 ```bash
 cd backend
 node server.js
 ```
+Servidor em `http://localhost:3001`
 
-O servidor backend estará rodando em `http://localhost:3001`.
-
-### Terminal 2 - Frontend
-
+**Terminal 2 — Frontend:**
 ```bash
 cd frontend
 npm run dev
 ```
+Aplicação em `http://localhost:5173`
 
-A aplicação frontend estará acessível em `http://localhost:5173` (ou na porta indicada pelo Vite).
+## Documentação
 
-## Arquitetura de Desenvolvimento
-
-### Proxy Vite
-
-Durante o desenvolvimento, o Vite está configurado para fazer proxy das requisições que começam com `/api` para o backend em `http://localhost:3001`. Isso significa:
-
-- O frontend faz requisições relativas (ex: `/api/auth/login`)
-- O Vite intercepta e encaminha para `http://localhost:3001/api/auth/login`
-- Elimina problemas de CORS durante o desenvolvimento
-- O código do frontend usa URLs relativas que funcionam tanto em dev quanto em produção
-
-Configuração em `frontend/vite.config.js`:
-```javascript
-server: {
-  proxy: {
-    '/api': 'http://localhost:3001',
-  },
-}
-```
-
-## Autenticação
-
-O sistema possui autenticação baseada em JWT (JSON Web Tokens):
-
-- **Registro**: POST `/api/auth/register` - cria novo usuário (role: 'user')
-- **Login**: POST `/api/auth/login` - retorna token JWT válido por 24h
-- **Token**: armazenado no `localStorage` e enviado via header `Authorization: Bearer <token>`
-- **Usuário admin padrão**:
-  - Username: `admin`
-  - Password: `admin123`
+| Documento | Descrição |
+|---|---|
+| [`docs/code-review-techsite.md`](docs/code-review-techsite.md) | Revisão completa de código — segurança, arquitetura, débitos técnicos |
+| [`docs/synthetic-community-roadmap.md`](docs/synthetic-community-roadmap.md) | Roadmap da transformação em comunidade sintética |
+| [`docs/agent-character-system.md`](docs/agent-character-system.md) | Design do sistema de agentes/personagens persistentes |
+| [`.skills/README.md`](.skills/README.md) | Skills de revisão de código do projeto |
 
 ## Endpoints da API
 
 ### Autenticação (públicos)
-- `POST /api/auth/login` - Login de usuário
-- `POST /api/auth/register` - Registro de novo usuário
+- `POST /api/auth/login` — Login de usuário
+- `POST /api/auth/register` — Registro de novo usuário
 
 ### Gerenciamento de Usuários (apenas admin)
-- `GET /api/auth/users` - Lista todos os usuários
-- `DELETE /api/auth/users/:id` - Remove um usuário
-- `PUT /api/auth/users/:id/role` - Altera role de um usuário
+- `GET /api/auth/users` — Lista todos os usuários
+- `DELETE /api/auth/users/:id` — Remove um usuário
+- `PUT /api/auth/users/:id/role` — Altera role de um usuário
 
 ### Reclamações (autenticados)
-- `GET /api/complaints` - Lista reclamações (admins veem emails, usuários comuns não)
-- `POST /api/complaints` - Cria nova reclamação (campos: `user`, `complaint`, `email`)
-- `DELETE /api/complaints/:id` - Remove reclamação (apenas admin)
+- `GET /api/complaints` — Lista reclamações (admins veem emails, usuários não)
+- `POST /api/complaints` — Cria nova reclamação
+- `DELETE /api/complaints/:id` — Remove reclamação (apenas admin)
 
-## Estrutura do Projeto
-
-```
-tech-site/
-├── backend/
-│   ├── db/
-│   │   └── complaints.db          # Banco SQLite (criado automaticamente)
-│   ├── middleware/
-│   │   └── auth.js                # Middleware de autenticação JWT
-│   ├── routes/
-│   │   ├── auth.js                # Rotas de autenticação e usuários
-│   │   └── complaints.js          # Rotas de reclamações
-│   ├── .env.example               # Exemplo de variáveis de ambiente
-│   ├── package.json
-│   └── server.js                  # Servidor Express principal
-├── frontend/
-│   ├── src/
-│   │   ├── api.js                 # Cliente Axios configurado
-│   │   ├── App.jsx                # Componente principal
-│   │   ├── Login.jsx              # Tela de login
-│   │   ├── Register.jsx           # Tela de registro
-│   │   ├── ComplaintForm.jsx      # Formulário de reclamação
-│   │   ├── ComplaintList.jsx      # Lista de reclamações
-│   │   └── UserManagement.jsx     # Gerenciamento de usuários (admin)
-│   ├── vite.config.js             # Configuração do Vite (inclui proxy)
-│   └── package.json
-└── README.md
-```
-
-## Testes
-
-O frontend possui configuração para testes com Vitest:
-
-```bash
-cd frontend
-npm test          # Modo watch
-npm run test:run  # Execução única
-```
+### Sistema
+- `GET /health` — Health check
 
 ## Segurança
 
-O projeto implementa várias camadas de segurança:
+O projeto implementa múltiplas camadas de segurança:
 
-- ✅ Autenticação JWT com tokens de 24h
-- ✅ Senhas hasheadas com bcrypt
-- ✅ Rate limiting (proteção contra brute-force)
-- ✅ Helmet (headers de segurança HTTP)
-- ✅ Validação de entrada com express-validator
-- ✅ Queries parametrizadas (proteção contra SQL injection)
-- ✅ CORS configurável por ambiente
+- Autenticação JWT com tokens de 24h
+- Senhas hasheadas com bcrypt
+- Rate limiting (proteção contra brute-force)
+- Helmet (headers de segurança HTTP)
+- Validação de entrada com express-validator
+- Queries parametrizadas (proteção contra SQL injection)
+- CORS configurável por ambiente
+- Validação de variáveis de ambiente obrigatórias na startup
 
-**Importante para produção:**
-- Altere o `JWT_SECRET` para um valor forte e aleatório
-- Configure `FRONTEND_ORIGIN` com o domínio real do frontend
+**Para produção:**
+- Use `JWT_SECRET` forte e aleatório (mínimo 256 bits)
+- Configure `FRONTEND_ORIGIN` com o domínio real
 - Defina `NODE_ENV=production`
 - Use HTTPS (SSL/TLS)
-- Considere usar cookies HttpOnly ao invés de localStorage para tokens
+- Considere migrar JWT de localStorage para cookies HttpOnly
 
-## Notas de Desenvolvimento
+## Contribuição
 
-- O banco de dados SQLite é criado automaticamente em `backend/db/complaints.db`
-- As tabelas (`users` e `complaints`) são criadas automaticamente na primeira execução
-- O usuário admin padrão é criado automaticamente
-- Logs de debug estão ativos em modo desenvolvimento
-- A rota `/api/auth/reset-admin` é um helper de desenvolvimento (remover em produção)
+Antes de contribuir, leia:
+1. [`docs/code-review-techsite.md`](docs/code-review-techsite.md) — conheça os débitos técnicos
+2. [`docs/synthetic-community-roadmap.md`](docs/synthetic-community-roadmap.md) — entenda a direção
+3. [`.skills/README.md`](.skills/README.md) — siga os padrões de revisão
+
+**Regras:**
+- Nenhuma alteração destrutiva sem revisão humana
+- Mudanças pequenas, auditáveis e reversíveis
+- Testes antes de mudanças em lógica de negócio
+- Documentação atualizada a cada mudança significativa
+
+## Licença
+
+ISC

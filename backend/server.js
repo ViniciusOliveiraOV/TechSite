@@ -7,9 +7,18 @@ const authRouter = require('./routes/auth');
 
 require('dotenv').config();
 
+// ── Startup validation ──────────────────────────────────────────────
+const REQUIRED_ENV = ['JWT_SECRET'];
+for (const key of REQUIRED_ENV) {
+  if (!process.env[key]) {
+    console.error(`FATAL: env var ${key} is required but not defined.`);
+    process.exit(1);
+  }
+}
+
 const app = express();
 
-// Security middleware
+// ── Security middleware ─────────────────────────────────────────────
 const isProd = process.env.NODE_ENV === 'production';
 
 if (isProd) {
@@ -31,12 +40,6 @@ if (isProd) {
     }
   }));
 }
-
-/*
-const csurf = require('csurf');
-app.use(csurf({ cookie: true }));
-// Middleware to set CSRF token in response headers
-*/
 
 // CORS configuration
 // Since frontend uses Vite proxy during development, CORS is only needed for:
@@ -93,15 +96,25 @@ app.use(express.json({ limit: '10mb' }));
 app.use('/api/auth', authRouter);
 app.use('/api/complaints', complaintsRouter);
 
-// Add this debugging middleware to see what routes are being hit
-app.use('*', (req, res) => {
-  //console.log(`Unmatched route: ${req.method} ${req.originalUrl}`); // log nao anonimizado
-  console.log(`Unmatched route: ${req.method} ${req.path}`);
-  res.status(404).send(`Cannot ${req.method} ${req.originalUrl}`);
+// ── Health check ────────────────────────────────────────────────────
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok', uptime: process.uptime() });
 });
-/*
-Em produção, evita logar tudo no console. Usa algo tipo winston ou pino.
-*/
+
+// ── 404 handler ─────────────────────────────────────────────────────
+app.use('*', (req, res) => {
+  res.status(404).json({ error: `Cannot ${req.method} ${req.originalUrl}` });
+});
+
+// ── Global error handler ────────────────────────────────────────────
+app.use((err, req, res, _next) => {
+  console.error('Unhandled error:', err.message);
+  res.status(err.status || 500).json({
+    error: process.env.NODE_ENV === 'production'
+      ? 'Internal server error'
+      : err.message
+  });
+});
 
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {

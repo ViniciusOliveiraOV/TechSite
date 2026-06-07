@@ -67,8 +67,9 @@ db.serialize(() => {
     -- locked_until DATETIME
   )`);
   
-  // Create default admin user (password: admin123)
-  const adminPassword = bcrypt.hashSync('admin123', 10); // Reduced salt rounds for development
+  // Create default admin user
+  const defaultAdminPassword = process.env.DEFAULT_ADMIN_PASSWORD || 'admin123';
+  const adminPassword = bcrypt.hashSync(defaultAdminPassword, 10);
   db.run(`INSERT OR IGNORE INTO users (username, password, role) VALUES (?, ?, ?)`, 
     ['admin', adminPassword, 'admin']
   );
@@ -156,11 +157,8 @@ router.post('/login', loginLimiter, loginValidation, (req, res) => {
 
 // Register route with validation
 router.post('/register', registerLimiter, registerValidation, (req, res) => {
-  console.log('Registration attempt:', req.body); // Add this for debugging
-  
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    console.log('Validation errors:', errors.array()); // Add this for debugging
     return res.status(400).json({ 
       error: getGenericError('validation'),
       details: process.env.NODE_ENV === 'development' ? errors.array() : undefined
@@ -245,27 +243,6 @@ router.put('/users/:id/role', require('../middleware/auth').authenticateToken, r
     }
     
     res.json({ message: 'User role updated successfully' });
-  });
-});
-
-// Add this TEMPORARY route after your other routes (remove after testing)
-router.post('/reset-admin', (req, res) => {
-  const adminPassword = bcrypt.hashSync('admin123', 10);
-  
-  db.run(`DELETE FROM users WHERE username = 'admin'`, function(err) {
-    if (err) console.error('Error deleting admin:', err);
-    
-    db.run(`INSERT INTO users (username, password, role) VALUES (?, ?, ?)`,
-      ['admin', adminPassword, 'admin'],
-      function(err) {
-        if (err) {
-          console.error('Error creating admin:', err);
-          return res.status(500).json({ error: 'Failed to reset admin' });
-        }
-        console.log('Admin user reset successfully');
-        res.json({ message: 'Admin user reset successfully' });
-      }
-    );
   });
 });
 
